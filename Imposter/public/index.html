@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Imposter Word Game</title>
+  <meta name="description"
+    content="A real-time multiplayer social deduction party game. Find the imposters through clever one-word clues!">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+  <div class="app-container">
+    <!-- Animated Background -->
+    <div class="bg-animation">
+      <div class="bg-orb orb-1"></div>
+      <div class="bg-orb orb-2"></div>
+      <div class="bg-orb orb-3"></div>
+    </div>
+
+    <!-- Home Screen -->
+    <div id="screen-home" class="screen active">
+      <div class="logo-container">
+        <div class="logo-icon">🕵️</div>
+        <h1 class="logo-text">IMPOSTER</h1>
+        <p class="logo-subtitle">WORD GAME</p>
+      </div>
+
+      <div class="card glass-card">
+        <input type="text" id="player-name" class="input-field" placeholder="Enter your name" maxlength="15">
+        <button id="btn-create-room" class="btn btn-primary">
+          <span class="btn-icon">🎮</span>
+          Create Room
+        </button>
+        <div class="divider">
+          <span>or</span>
+        </div>
+        <input type="text" id="room-code-input" class="input-field" placeholder="Enter room code" maxlength="4">
+        <button id="btn-join-room" class="btn btn-secondary">
+          <span class="btn-icon">🚪</span>
+          Join Room
+        </button>
+      </div>
+
+      <p class="footer-text">4-10 players • Find the imposters!</p>
+    </div>
+
+    <!-- Lobby Screen -->
+    <div id="screen-lobby" class="screen">
+      <div class="header">
+        <button id="btn-leave-room" class="btn-icon-only">←</button>
+        <div class="room-code-display">
+          Room: <span id="display-room-code">XXXX</span>
+          <button id="btn-copy-code" class="btn-copy" title="Copy code">📋</button>
+        </div>
+      </div>
+
+      <div class="card glass-card lobby-card">
+        <h2>Players <span id="player-count">(0/10)</span></h2>
+        <div id="player-list" class="player-list"></div>
+      </div>
+
+      <div id="host-settings" class="card glass-card settings-card hidden">
+        <h3>Game Settings</h3>
+
+        <div class="setting-row">
+          <label>Imposters</label>
+          <div class="setting-control">
+            <button class="btn-adjust" data-setting="imposterCount" data-action="decrease">−</button>
+            <span id="setting-imposters">1</span>
+            <button class="btn-adjust" data-setting="imposterCount" data-action="increase">+</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <label>Word Difficulty</label>
+          <select id="setting-difficulty" class="select-field">
+            <option value="easy">Easy</option>
+            <option value="medium" selected>Medium</option>
+            <option value="hard">Hard</option>
+            <option value="abstract">Abstract</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <label>Max Rounds</label>
+          <div class="setting-control">
+            <button class="btn-adjust" data-setting="maxClueRounds" data-action="decrease">−</button>
+            <span id="setting-rounds">5</span>
+            <button class="btn-adjust" data-setting="maxClueRounds" data-action="increase">+</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <label>Tie Break</label>
+          <select id="setting-tiebreak" class="select-field">
+            <option value="none">No elimination</option>
+            <option value="random">Random</option>
+          </select>
+        </div>
+
+        <div class="setting-row toggle-row">
+          <label>Imposter Early Guess</label>
+          <label class="toggle">
+            <input type="checkbox" id="setting-early-guess" checked>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row toggle-row">
+          <label>Imposter Awareness</label>
+          <label class="toggle">
+            <input type="checkbox" id="setting-awareness">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row toggle-row">
+          <label>Sudden Death Mode</label>
+          <label class="toggle">
+            <input type="checkbox" id="setting-sudden-death" checked>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <button id="btn-start-game" class="btn btn-primary btn-large hidden">
+        <span class="btn-icon">🚀</span>
+        Start Game
+      </button>
+
+      <p id="waiting-message" class="waiting-text">Waiting for host to start...</p>
+    </div>
+
+    <!-- Role Reveal Screen -->
+    <div id="screen-role" class="screen">
+      <div class="role-reveal-container">
+        <div class="card glass-card role-card" id="role-card">
+          <div class="role-hidden" id="role-hidden">
+            <p>Tap to reveal your role</p>
+            <div class="tap-icon">👆</div>
+          </div>
+          <div class="role-revealed hidden" id="role-revealed">
+            <div id="role-icon" class="role-icon">🕵️</div>
+            <h2 id="role-title">Your Role</h2>
+            <p id="role-description" class="role-desc"></p>
+            <div id="secret-word-container" class="secret-word-box hidden">
+              <span class="label">Secret Word</span>
+              <span id="secret-word" class="secret-word"></span>
+            </div>
+            <div id="fellow-imposters" class="fellow-imposters hidden"></div>
+          </div>
+        </div>
+        <button id="btn-ready" class="btn btn-primary hidden">
+          <span class="btn-icon">✓</span>
+          I'm Ready
+        </button>
+      </div>
+    </div>
+
+    <!-- Game Screen -->
+    <div id="screen-game" class="screen">
+      <div class="game-header">
+        <div class="round-indicator">
+          Round <span id="current-round">1</span>/<span id="max-rounds">5</span>
+        </div>
+        <div class="player-stats">
+          <span class="stat civilian-stat">👤 <span id="civilian-count">0</span></span>
+          <span class="stat imposter-stat">🕵️ <span id="imposter-count">0</span></span>
+        </div>
+      </div>
+
+      <div id="word-reminder" class="word-reminder hidden">
+        <span class="label">Your word:</span>
+        <span id="word-reminder-text" class="word"></span>
+      </div>
+
+      <div class="clue-history-container">
+        <h3>Clue History</h3>
+        <div id="clue-history" class="clue-history"></div>
+      </div>
+
+      <div id="turn-indicator" class="turn-indicator">
+        <p id="turn-text">Waiting...</p>
+      </div>
+
+      <div id="clue-input-container" class="clue-input-container hidden">
+        <input type="text" id="clue-input" class="input-field" placeholder="Enter one-word clue" maxlength="30">
+        <button id="btn-submit-clue" class="btn btn-primary">Submit Clue</button>
+      </div>
+    </div>
+
+    <!-- Voting Screen -->
+    <div id="screen-voting" class="screen">
+      <div class="voting-header">
+        <h2>🗳️ Quick Vote</h2>
+        <p>Vote to eliminate a suspected imposter or skip to continue.</p>
+      </div>
+
+      <div id="vote-players" class="vote-players"></div>
+
+      <button id="btn-skip-vote" class="btn btn-secondary">
+        <span class="btn-icon">⏭️</span>
+        Skip (Continue Playing)
+      </button>
+
+      <div id="vote-waiting" class="vote-waiting hidden">
+        <div class="spinner"></div>
+        <p>Waiting for other players to vote...</p>
+      </div>
+    </div>
+
+    <!-- Imposter Guess Screen -->
+    <div id="screen-guess" class="screen">
+      <div class="guess-container">
+        <div class="card glass-card">
+          <h2>🎯 Imposter Guess</h2>
+          <p>An imposter was eliminated! Remaining imposters have ONE chance to guess the secret word and win!</p>
+
+          <div id="guess-input-container">
+            <input type="text" id="guess-input" class="input-field" placeholder="Enter your guess">
+            <button id="btn-submit-guess" class="btn btn-primary">
+              <span class="btn-icon">🎯</span>
+              Submit Guess
+            </button>
+            <button id="btn-skip-guess" class="btn btn-secondary">
+              Skip (Continue Game)
+            </button>
+          </div>
+
+          <div id="guess-waiting" class="hidden">
+            <p>Waiting for imposters to decide...</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over Screen -->
+    <div id="screen-gameover" class="screen">
+      <div class="gameover-container">
+        <div id="winner-announcement" class="winner-announcement">
+          <div id="winner-icon" class="winner-icon">🏆</div>
+          <h1 id="winner-text">Winners!</h1>
+          <p id="win-reason" class="win-reason"></p>
+        </div>
+
+        <div class="card glass-card reveal-card">
+          <h3>The Secret Word</h3>
+          <div id="revealed-word" class="revealed-word"></div>
+        </div>
+
+        <div class="card glass-card reveal-card">
+          <h3>Player Roles</h3>
+          <div id="all-roles" class="all-roles"></div>
+        </div>
+
+        <button id="btn-play-again" class="btn btn-primary btn-large">
+          <span class="btn-icon">🔄</span>
+          Play Again
+        </button>
+      </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+  </div>
+
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+
+</html>
